@@ -10,9 +10,16 @@ function el(tag) {
       contains(c) { return this._s.has(c); }
     },
     set className(v) { this._cn = v; }, get className() { return this._cn || ''; },
+    set id(v) { this._id = v; byId[v] = this; }, get id() { return this._id || ''; },
+    set parentNode(p) { this._pn = p; }, get parentNode() { return this._pn || null; },
     set innerHTML(v) { this._ih = v; }, get innerHTML() { return this._ih || ''; },
     set textContent(v) { this._tc = v; }, get textContent() { return this._tc || ''; },
-    appendChild(c) { this.children.push(c); return c; }, remove() { },
+    appendChild(c) { this.children.push(c); c.parentNode = this; return c; },
+    remove() {
+      if (this._id) delete byId[this._id];
+      const p = this._pn;
+      if (p) { const i = p.children.indexOf(this); if (i >= 0) p.children.splice(i, 1); this._pn = null; }
+    },
     addEventListener() { }, focus() { }, click() { }, scrollTop: 0, scrollHeight: 0,
     setAttribute() { }, value: '',
     getContext: () => new Proxy({}, { get: (t, p) => (p in t ? t[p] : () => ({})) })
@@ -210,14 +217,117 @@ t('convidado vira perfil e mantém progresso', () => {
   if (State.d().xp !== State.db.data['guest2'].xp) throw new Error('inconsistência');
 });
 
-t('menu tem 6 abas', () => {
+t('menu tem 6 abas (Início, Praticar, Missões, Ligas, Amigos, Mais)', () => {
   go('home');
-  if (!byId['tabbar'].innerHTML.includes('Personagens')) throw new Error('aba Personagens ausente');
-  if (!byId['tabbar'].innerHTML.includes('Missões')) throw new Error('aba Missões ausente');
+  const tb = byId['tabbar'].innerHTML;
+  ['Início', 'Praticar', 'Missões', 'Ligas', 'Amigos', 'Mais'].forEach(x => { if (!tb.includes(x)) throw new Error('aba ausente: ' + x); });
   go('chars');
   if (!view().includes('GOLD SUPER')) throw new Error('galeria de personagens incompleta');
   go('missions');
   if (!view().includes('Baú diário')) throw new Error('tela de missões incompleta');
+});
+
+t('trilha: divisores, troféu, widget e nó atual com leão', () => {
+  go('home');
+  if (!view().includes('subdivider')) throw new Error('divisor de subtópico ausente');
+  if (!view().includes('widget-card')) throw new Error('widget da tela inicial ausente');
+  if (!view().includes('cur-node') || !view().includes('node-gold')) throw new Error('nó atual com leão ausente');
+});
+
+t('guia da unidade abre ao tocar no cabeçalho', () => {
+  App.unitGuide('hacker', 0);
+  if (!byId['overlay'].innerHTML.includes('Guia da unidade')) throw new Error('guia não abriu');
+  closeDlg();
+});
+
+t('pular pra cá: teste libera unidades anteriores', () => {
+  Lesson.startJumpTest('hacker', 2);
+  if (Lesson.S.kind !== 'jump') throw new Error('teste de pulo não iniciou');
+  while (Lesson.S && Lesson.S.kind === 'jump' && Lesson.S.i < Lesson.S.exs.length) {
+    __answerCorrect(Lesson.S.exs[Lesson.S.i]);
+    Lesson.check(); Lesson.next();
+  }
+  const td = State.trackData(State.d(), 'hacker');
+  if (!td.done.includes('h1')) throw new Error('unidades anteriores não foram puladas');
+  closeDlg();
+});
+
+t('Tela 2: ofensiva com calendário, escudos e sociedade', () => {
+  go('streak');
+  if (!view().includes('escudo(s) de ofensiva')) throw new Error('cartão de escudos ausente');
+  if (!view().includes('Meta da semana')) throw new Error('meta semanal ausente');
+  if (!view().includes('Sociedade do Leão Dourado')) throw new Error('sociedade ausente');
+  if (!view().includes('cal-grid')) throw new Error('calendário ausente');
+  App.calMove(1); App.calMove(-1);
+});
+
+t('escudos iniciais ao começar a ofensiva', () => {
+  const u = State.d();
+  u.curCourse = 'hacker'; u.energy = 25; State.save();
+  Lesson.startLesson('hacker', 0, 0);
+  while (Lesson.S && Lesson.S.kind === 'lesson' && Lesson.S.i < Lesson.S.exs.length) {
+    __answerCorrect(Lesson.S.exs[Lesson.S.i]); Lesson.check(); Lesson.next();
+  }
+  const st = State.curStreak(u);
+  if (st.count < 1 || st.freezes < 2) throw new Error('escudos iniciais não concedidos (count=' + st.count + ', freezes=' + st.freezes + ')');
+});
+
+t('meta semanal: recompensa ao completar 7 dias', () => {
+  const u = State.d();
+  const w = State.weekId();
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(Date.parse(w) + i * 86400000).toISOString().slice(0, 10);
+    u.log[d] = { n: 2 };
+  }
+  const g0 = u.gems;
+  go('streak'); App.claimWeekGoal();
+  if (u.gems !== g0 + 50) throw new Error('recompensa da meta não creditada');
+});
+
+t('Sociedade do Leão Dourado abre com 7 dias', () => {
+  const u = State.d();
+  State.curStreak(u).count = 7;
+  go('streak');
+  if (!view().includes('Entrar na Sociedade')) throw new Error('botão da sociedade ausente');
+  const g0 = u.gems;
+  App.joinSociety();
+  if (!u.society) throw new Error('sociedade não entrou');
+  if (!u.outfits.includes('coroa')) throw new Error('coroa não liberada');
+  if (u.gems !== g0 + 30) throw new Error('gemas da sociedade não creditadas');
+});
+
+t('Tela 4: amigos, busca, presentes', () => {
+  go('friends');
+  if (!view().includes('ADICIONAR AMIGOS')) throw new Error('cartão de amigos ausente');
+  if (!view().includes('newsdot')) throw new Error('novidades ausentes');
+  App.addFriendSearch();
+  App.addFriend('AnaHack');
+  if (!State.d().friends.includes('AnaHack')) throw new Error('amigo não adicionado');
+  const g0 = State.d().gems;
+  App.gift('AnaHack');
+  if (State.d().gems !== g0 + 2) throw new Error('presente não creditou gemas');
+  App.recvGifts();
+  if (State.d().gems < g0 + 2) throw new Error('recebimento de presentes falhou');
+});
+
+t('Tela 5: folha Mais com Loja e Assinatura', () => {
+  go('home');
+  App.moreSheet();
+  const sh = document.getElementById('sheetback');
+  if (!sh || !sh.innerHTML.includes('Loja') || !sh.innerHTML.includes('Assinatura')) throw new Error('folha Mais incompleta');
+  App.sheetGo('shop');
+  if (document.body.children.some(c => c.id === 'sheetback')) throw new Error('folha não fechou');
+  if (!view().includes('Coroa do Leão')) throw new Error('acessórios ausentes na loja');
+});
+
+t('energia cai também ao errar', () => {
+  const u = State.d();
+  u.energy = 10; State.save();
+  Lesson.startLesson('hacker', 0, 1);
+  __answerWrong(Lesson.S.exs[0]);
+  Lesson.check();
+  if (u.energy !== 8) throw new Error('energia: esperado 8, veio ' + u.energy);
+  Lesson.abort();
 });
 
 t('banner de perfil para convidado', () => {

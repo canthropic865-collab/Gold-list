@@ -23,7 +23,9 @@ const State = (() => {
     league: { week: '', xp: 0 }, duels: { won: 0, lost: 0 },
     trade: { bal: 10000, pos: null, realized: 0, ticks: 0 },
     wallet: { cash: 10000, positions: {}, hist: [] },
-    ctf: {}, settings: { sound: true, notif: false }, practiceStreak: 0
+    ctf: {}, settings: { sound: true, notif: false }, practiceStreak: 0,
+    log: {}, streakGift: false, weekGoal: {}, society: false,
+    outfits: [], outfit: null, friends: [], gifts: {}, practiceSeen: 0
   });
 
   const me = () => db.session || null;
@@ -104,8 +106,18 @@ const State = (() => {
     if (st.last === t) return;
     const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
     if (st.last === y) { /* dentro do prazo */ }
-    else if (st.last && st.freezes > 0) { st.freezes--; st.last = y; }
+    else if (st.last && st.freezes > 0) { st.freezes--; u.log[y] = u.log[y] || { n: 0, shield: true }; }
     else if (st.last) { st.count = 0; }
+  }
+  function recordLog(u, shielded) {
+    const t = today();
+    u.log[t] = u.log[t] || { n: 0 };
+    if (!shielded) u.log[t].n++;
+    return u.log[t];
+  }
+  function weekPracticed(u) {
+    const w = weekId();
+    return Object.keys(u.log || {}).filter(t => t >= w && (u.log[t].n > 0 || u.log[t].shield)).length;
   }
 
   /* ---------- trilhas ---------- */
@@ -212,10 +224,42 @@ const State = (() => {
     { name: 'SofiaFIIs', emoji: '🏢', track: 'invest' }, { name: 'GoldenEye', emoji: '🦁', track: 'hacker' }
   ];
 
+  /* ---------- amigos e presentes diários ---------- */
+  function sendGift(fid) {
+    const u = d(); if (!u) return false;
+    const t = today();
+    u.gifts = u.gifts || {};
+    u.gifts[t] = u.gifts[t] || { sent: [], recv: [] };
+    if (u.gifts[t].sent.includes(fid)) return false;
+    u.gifts[t].sent.push(fid);
+    addGems(u, 2);
+    save();
+    return true;
+  }
+  function claimGifts() {
+    const u = d(); if (!u) return 0;
+    const t = today();
+    u.gifts = u.gifts || {};
+    u.gifts[t] = u.gifts[t] || { sent: [], recv: [] };
+    const pend = (u.friends || []).filter(f => !u.gifts[t].recv.includes(f));
+    if (!pend.length) return 0;
+    pend.forEach(f => u.gifts[t].recv.push(f));
+    addGems(u, pend.length * 3);
+    save();
+    return pend.length;
+  }
+  function setPassword(oldP, newP) {
+    if (!db.users || db.users[me()] !== hash(oldP)) return { err: 'Senha atual incorreta.' };
+    if (!newP || newP.length < 4) return { err: 'Nova senha muito curta.' };
+    db.users[me()] = hash(newP); save();
+    return { ok: true };
+  }
+
   return {
     db, save, d, me, register, login, logout, guest, upgradeGuest,
     tickLives, tickEnergy, tickStreak, curStreak, trackData, lessonUnlocked, rankOf, addXP, addGems, levelOf, xpForLevel,
-    rollMissions, missionProg, checkAchs, leagueInfo, leagueBots, ACHS, TIERS, FRIENDS, today, weekId
+    rollMissions, missionProg, checkAchs, leagueInfo, leagueBots, ACHS, TIERS, FRIENDS, today, weekId,
+    recordLog, weekPracticed, sendGift, claimGifts, setPassword
   };
 })();
 
@@ -253,6 +297,7 @@ function goldIc(kind) {
     fire: `<path d="M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 3 2 3-4z" fill="none" stroke="${c}" stroke-width="2"/>`,
     battery: `<rect x="3" y="8" width="16" height="8" rx="2" fill="none" stroke="${c}" stroke-width="2"/><path d="M21 10v4" stroke="${c}" stroke-width="2"/><path d="M6 10.5v3M9 10.5v3M12 10.5v3" stroke="${c}" stroke-width="1.6"/>`,
     lion: `<circle cx="12" cy="12" r="8" fill="none" stroke="${c}" stroke-width="2"/><circle cx="9.5" cy="11" r="1" fill="${c}"/><circle cx="14.5" cy="11" r="1" fill="${c}"/><path d="M9.5 14q2.5 2 5 0" fill="none" stroke="${c}" stroke-width="1.6"/>`,
+    book: `<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM19 19v2H6" fill="none" stroke="${c}" stroke-width="2"/>`,
     chest: `<rect x="4" y="8" width="16" height="10" rx="2" fill="none" stroke="${c}" stroke-width="2"/><path d="M4 10a8 8 0 0 1 16 0M12 12v3" fill="none" stroke="${c}" stroke-width="2"/>`,
     heart: `<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z" fill="none" stroke="${c}" stroke-width="2"/>`,
     home: `<path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z" fill="none" stroke="${c}" stroke-width="2"/>`,

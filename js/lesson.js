@@ -109,7 +109,11 @@ const Lesson = (() => {
       td.done.push(lesson.id);
       State.addGems(u, 15);
       const st = State.curStreak(u); const t = State.today();
-      if (st.last !== t) { st.count++; st.best = Math.max(st.best, st.count); st.last = t; }
+      if (st.last !== t) {
+        st.count++; st.best = Math.max(st.best, st.count); st.last = t;
+        if (st.count === 1 && !u.streakGift) { st.freezes += 2; u.streakGift = true; }
+      }
+      State.recordLog(u);
       State.checkAchs(u); State.save();
     }
     Snd.levelup(); particles(50);
@@ -119,6 +123,12 @@ const Lesson = (() => {
   }
   function startPlacement(tid, onbFlow) {
     S = { kind: 'placement', tid, exs: TRACKS[tid].placement, i: 0, correctCount: 0, lessonXP: 0, gems: 0, onbFlow: !!onbFlow };
+    render();
+  }
+  function startJumpTest(tid, unitIdx) {
+    const pool = TRACKS[tid]._pool || [];
+    const exs = shuffle(pool).slice(0, 5);
+    S = { kind: 'jump', tid, target: unitIdx, exs, i: 0, right: 0, wrong: 0, lessonXP: 0, gems: 0 };
     render();
   }
   function startPractice() {
@@ -259,9 +269,7 @@ const Lesson = (() => {
     } else {
       S.wrong++; if (S.kind !== 'placement') {
         u.wrong++;
-        if (S.kind === 'lesson' && !u.superActive) {
-          u.lives = Math.max(0, u.lives - 1); u.livesAt = Date.now();
-        }
+        if (!u.superActive) u.energy = Math.max(0, (u.energy == null ? 25 : u.energy) - 1);
         if (S.kind === 'lesson') {
           const ref = { tid: S.tid, ui: S.unitIdx, li: S.lessonIdx, ei: S.exs.indexOf(ex) };
           if (!u.mistakes.some(m => m.tid === ref.tid && m.ui === ref.ui && m.li === ref.li && m.ei === ref.ei)) u.mistakes.push(ref);
@@ -311,6 +319,27 @@ const Lesson = (() => {
   function finish() {
     const u = State.d();
     let xpGain = 0, gemGain = 0;
+    if (S.kind === 'jump') {
+      const need = Math.ceil(S.exs.length * .7);
+      if (S.right >= need) {
+        const tr = TRACKS[S.tid]; const td = State.trackData(u, S.tid);
+        let skipped = 0;
+        for (let i = 0; i < S.target; i++) tr.units[i].lessons.forEach(l => { if (!td.done.includes(l.id)) { td.done.push(l.id); skipped++; } });
+        State.addGems(u, 5); State.save();
+        dlg(`<div style="width:90px;margin:0 auto">${lionSVG({ expr: 'comemorando', mode: u.superActive ? 'super' : 'gold' })}</div>
+          <h2>Unidade liberada! 🏆</h2>
+          <p class="muted">Você acertou ${S.right}/${S.exs.length} e pulou ${skipped} nó(s). +5 💎</p>
+          <button class="btn" style="margin-top:12px" onclick="closeDlg();go('track','${S.tid}')">Ir para a unidade</button>`);
+      } else {
+        State.save();
+        dlg(`<div style="width:90px;margin:0 auto">${lionSVG({ expr: 'bravo', mode: u.superActive ? 'super' : 'gold' })}</div>
+          <h2>Quase!</h2>
+          <p class="muted">Você acertou ${S.right}/${S.exs.length}. São necessários ${need} acertos para pular a unidade. Continue praticando!</p>
+          <button class="btn" style="margin-top:12px" onclick="closeDlg();go('track','${S.tid}')">Ok, vou treinar</button>`);
+      }
+      particles(30);
+      return;
+    }
     if (S.kind === 'lesson') {
       const acc = S.right + S.wrong ? S.right / (S.right + S.wrong) : 0;
       xpGain = Math.round(S.lesson.xp * (S.wrong === 0 ? 1.25 : acc));
@@ -321,7 +350,10 @@ const Lesson = (() => {
         u.lessonsDone++; State.missionProg(u, 'lesson', 1); State.missionProg(u, 'wlesson', 1);
       }
       const st = State.curStreak(u); const t = State.today();
-      if (st.last !== t) { st.count++; st.best = Math.max(st.best, st.count); st.last = t; }
+      if (st.last !== t) {
+        st.count++; st.best = Math.max(st.best, st.count); st.last = t;
+        if (st.count === 1 && !u.streakGift) { st.freezes += 2; u.streakGift = true; }
+      }
       State.checkAchs(u);
       const meta = [
         [1, 'Mestre de ouro puro!', 'Perfeito! O Gold está muito orgulhoso. 🦁'],
@@ -354,6 +386,7 @@ const Lesson = (() => {
     }
     const xpP = S.right * 3 + (S.right === S.exs.length ? 10 : 0);
     State.addXP(u, xpP);
+    State.recordLog(u);
     u.practiceStreak++;
     State.missionProg(u, 'xp', xpP);
     State.checkAchs(u); State.save();
@@ -366,7 +399,7 @@ const Lesson = (() => {
       <button class="btn" style="margin-top:16px" onclick="App.closeResult();go('home')">Continuar</button>`);
   }
 
-  function abort() { if (Lesson._fb) { Lesson._fb.remove(); Lesson._fb = null; } closeDlg(); go(S && S.kind === 'lesson' ? 'track' : 'home', S && S.tid); }
+  function abort() { if (Lesson._fb) { Lesson._fb.remove(); Lesson._fb = null; } closeDlg(); go(S && ['lesson','jump'].includes(S.kind) ? 'track' : 'home', S && S.tid); }
 
-  return { startLesson, startPlacement, startPractice, check, next, sel, bank, pickOrder, abort, get S() { return S; } };
+  return { startLesson, startPlacement, startJumpTest, startPractice, check, next, sel, bank, pickOrder, abort, get S() { return S; } };
 })();

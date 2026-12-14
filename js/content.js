@@ -23,6 +23,12 @@ const RANK_AI = ['Curioso','Cientista de IA','Arquiteto de IA','Mestre da IA'];
 const RANK_TRADE = ['Novato','Trader','Operador Sênior','Mestre do Mercado'];
 const RANK_INVEST = ['Novato','Investidor','Carteira Sênior','Mestre do Mercado'];
 const TRACK_ICONS = { hacker: '🛡️', ai: '🤖', trade: '📈', invest: '🏦' };
+const SECTION_DIVIDERS = {
+  hacker: ['Quebre a senha', 'Proteja o alvo'],
+  ai: ['Treine o modelo', 'Automatize tudo'],
+  trade: ['Leia o candle', 'Domine o risco'],
+  invest: ['Faça render', 'Blinde o futuro']
+};
 
 /* ---------- montagem das seções (trilhas) de cada curso ----------
    Cada seção ganha nós de: treino (haltere), revisão (ícone do curso),
@@ -66,6 +72,13 @@ function finalizeTracks() {
         });
       }
     }
+    tr.units.forEach((un, ui) => {
+      const dv = SECTION_DIVIDERS[tr.id] || ['Treino', 'Desafio'];
+      const finalIdx = un.lessons.findIndex(l => l.type === 'final');
+      un.dividers = {};
+      if (un.lessons.length > 2) un.dividers[2] = dv[0];
+      if (finalIdx > 0) un.dividers[finalIdx] = dv[1];
+    });
   });
 }
 

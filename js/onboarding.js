@@ -130,6 +130,7 @@ const Ob = (() => {
           </div>
         </div>
       </div>
+      <p class="dim center" style="text-align:center;max-width:300px">Peça as notificações e adicione o widget: <b>toque e segure na tela inicial do celular › Widgets › GOLDLIST</b>.</p>
     </div>` + cta('Torce por mim, Gold!', 'Ob.finish()', true) +
       `<button class="linklike" onclick="Ob.finish(true)">Agora não</button>`;
   }

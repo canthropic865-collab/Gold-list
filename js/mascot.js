@@ -9,7 +9,7 @@ function lionColors(mode) {
 }
 
 function lionSVG(opts = {}) {
-  const { expr = 'serio', mode = 'gold', variant = '', bolt = false, item = false } = opts;
+  const { expr = 'serio', mode = 'gold', variant = '', bolt = false, item = false, outfit = '' } = opts;
   const c = lionColors(mode === 'verde' ? 'super' : mode);
   const gid = 'lg' + Math.random().toString(36).slice(2, 7);
   const eyes = {
@@ -24,12 +24,14 @@ function lionSVG(opts = {}) {
     bravo: '<path d="M102 132 q9 -8 18 0 q9 -8 18 0" stroke="#1a1200" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M104 140 l8 4 M136 140 l-8 4" stroke="#1a1200" stroke-width="4" stroke-linecap="round"/>',
     comemorando: '<ellipse cx="120" cy="130" rx="16" ry="11" fill="#1a1200"/><ellipse cx="120" cy="133" rx="9" ry="5" fill="#e05252"/>'
   }[expr] || '';
-  const acc = {
+  const acc0 = {
     hacker: '<path d="M70 52 q50 -34 100 0 l-10 14 q-40 -24 -80 0 z" fill="' + c.dd + '"/><rect x="84" y="88" width="72" height="26" rx="8" fill="#0b0b0b" opacity=".55"/><rect x="84" y="88" width="72" height="26" rx="8" fill="none" stroke="' + c.d + '" stroke-width="2"/><text x="120" y="106" text-anchor="middle" font-size="12" fill="' + c.l + '" font-family="monospace">&gt;_</text>',
     ai: '<g stroke="#1a1200" stroke-width="4" fill="none"><circle cx="94" cy="96" r="17"/><circle cx="146" cy="96" r="17"/><line x1="111" y1="96" x2="129" y2="96"/><line x1="77" y1="96" x2="70" y2="92"/><line x1="163" y1="96" x2="170" y2="92"/></g>',
     trade: '<path d="M120 156 l-9 14 9 34 9 -34 z" fill="' + c.dd + '" stroke="' + c.d + '" stroke-width="2"/>',
     invest: '<g><circle cx="146" cy="94" r="22" fill="none" stroke="' + c.d + '" stroke-width="4"/><line x1="146" y1="116" x2="160" y2="136" stroke="' + c.d + '" stroke-width="4"/></g>'
   }[variant] || '';
+  const acc = acc0 + (outfit === 'coroa' ? '<path d="M96 58 l8 12 8 -14 8 14 8 -12 6 16 -30 0 z" fill="' + c.l + '" stroke="' + c.dd + '" stroke-width="2"/><circle cx="104" cy="62" r="2.5" fill="#e05252"/><circle cx="120" cy="58" r="2.5" fill="#3fd463"/><circle cx="136" cy="62" r="2.5" fill="#5b8dd9"/>' : '')
+    + (outfit === 'oculos' ? '<g><rect x="82" y="84" width="34" height="18" rx="7" fill="#111" stroke="' + c.l + '" stroke-width="3"/><rect x="124" y="84" width="34" height="18" rx="7" fill="#111" stroke="' + c.l + '" stroke-width="3"/><line x1="116" y1="92" x2="124" y2="92" stroke="' + c.l + '" stroke-width="3"/></g>' : '');
   const held = item ? '<g transform="translate(22,128)"><rect x="0" y="0" width="26" height="34" rx="4" fill="' + c.l + '" stroke="' + c.dd + '" stroke-width="2"/><rect x="7" y="-4" width="12" height="7" rx="2" fill="' + c.d + '"/><line x1="5" y1="12" x2="21" y2="12" stroke="' + c.dd + '" stroke-width="2"/><line x1="5" y1="18" x2="21" y2="18" stroke="' + c.dd + '" stroke-width="2"/><line x1="5" y1="24" x2="15" y2="24" stroke="' + c.dd + '" stroke-width="2"/></g>' : '';
   const bolts = bolt ? '<path class="bolt" d="M6 8 l30 40 -16 4 34 44" /><path class="bolt" d="M234 6 l-26 42 16 6 -30 40"/><path class="bolt" d="M10 170 l28 -14 -8 22 30 -10"/><path class="bolt" d="M230 176 l-26 -16 6 22 -28 -12"/>' : '';
   return `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GOLD o leão">
