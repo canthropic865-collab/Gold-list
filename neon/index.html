@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100b24">
+  <meta name="description" content="Neon Litoral: protótipo original de mundo aberto tropical para celular. Explore a Praia Neon com Mel e Lucas.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Neon Litoral — Praia Neon</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="gameCanvas" aria-label="Mapa do bairro Praia Neon"></canvas>
+
+  <main id="startScreen" class="screen">
+    <section class="start-card">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p class="eyebrow">UM MUNDO ORIGINAL • Protótipo jogável</p>
+      <h1>NEON<br><em>LITORAL</em></h1>
+      <p class="lead">Uma cidade costeira fictícia. Duas histórias. Um bairro para começar.</p>
+      <div class="character-pair">
+        <div><b>M</b><span><strong>Mel Rodrigues da Silva</strong><small>Estratégia e novo negócio</small></span></div>
+        <div><b>L</b><span><strong>Lucas Andrade Oliveira</strong><small>Instinto e direção</small></span></div>
+      </div>
+      <button id="startBtn" class="primary big" type="button">Entrar no Praia Neon</button>
+      <button id="startHowBtn" class="secondary" type="button">Como jogar</button>
+      <p class="fine-print">10 missões jogáveis • plano com 500 • toque ou teclado</p>
+    </section>
+  </main>
+
+  <div id="hud" class="hidden">
+    <header class="top-bar">
+      <button id="menuBtn" class="icon-button" type="button" aria-label="Abrir menu">☰</button>
+      <div id="placeBadge"><strong>Praia Neon</strong><span id="clock">18:30 • chuva</span></div>
+      <div class="player-stats">
+        <span id="money">R$ 250</span>
+        <button id="switchBtn" type="button" title="Trocar personagem">Mel</button>
+      </div>
+    </header>
+
+    <canvas id="minimap" width="132" height="132" aria-label="Minimapa"></canvas>
+    <div id="wanted" class="hidden" aria-label="Nível de procurado">●●○○○</div>
+    <aside id="missionTracker">
+      <small id="missionKind">MISSÃO PRINCIPAL</small>
+      <strong id="missionTitle">O encontro da orla</strong>
+      <span id="missionObjective">Encontre Mel na praça central</span>
+      <div id="missionProgress" class="hidden"><i></i></div>
+    </aside>
+    <div id="prompt" class="hidden"></div>
+    <div id="toast" role="status"></div>
+
+    <div id="touchControls" aria-label="Controles de toque">
+      <div id="joystick" aria-label="Joystick de movimento"><div id="joystickKnob"></div></div>
+      <div class="touch-actions">
+        <button id="runBtn" type="button">CORRER</button>
+        <button id="vehicleBtn" type="button">ENTRAR</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="panelShade" class="hidden"></div>
+
+  <section id="menuPanel" class="panel hidden" aria-label="Menu do jogo">
+    <div class="panel-heading"><div><small>NEON LITORAL</small><h2>Menu</h2></div><button class="close-button" data-close type="button" aria-label="Fechar">×</button></div>
+    <button id="resumeBtn" class="primary" type="button">Continuar jogando</button>
+    <button id="menuPhoneBtn" class="secondary" type="button">Abrir celular</button>
+    <button id="menuHowBtn" class="secondary" type="button">Controles e ajuda</button>
+    <button id="resetBtn" class="danger" type="button">Apagar progresso local</button>
+    <p class="panel-note">O progresso fica salvo somente neste navegador.</p>
+  </section>
+
+  <section id="phonePanel" class="panel phone-panel hidden" aria-label="Celular dentro do jogo">
+    <div class="panel-heading"><div><small>SINAL LOCAL • 4G</small><h2>Celular</h2></div><button class="close-button" data-close type="button" aria-label="Fechar">×</button></div>
+    <div class="panel-tabs" role="tablist">
+      <button class="active" data-tab="missions" type="button">Missões</button>
+      <button data-tab="map" type="button">Distritos</button>
+      <button data-tab="settings" type="button">Ajustes</button>
+    </div>
+    <div id="phoneContent"></div>
+  </section>
+
+  <section id="infoPanel" class="panel info-panel hidden" aria-label="Informação">
+    <div class="panel-heading"><div><small id="infoEyebrow">NEON LITORAL</small><h2 id="infoTitle">Como jogar</h2></div><button class="close-button" data-close type="button" aria-label="Fechar">×</button></div>
+    <div id="infoBody"></div>
+    <button id="infoAction" class="primary hidden" type="button">Continuar</button>
+  </section>
+
+  <script src="missions.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

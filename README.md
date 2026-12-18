@@ -51,3 +51,7 @@ Funciona em navegador web e pode ser **instalado como app em iOS/Android** (PWA:
 ## Stack
 
 HTML + CSS + JavaScript puros (sem dependências, sem build), SVG paramétrico para o mascote, Canvas para os gráficos do simulador, WebAudio para os sons, Service Worker + manifest para PWA offline.
+
+## Neon Litoral — protótipo de jogo
+
+Foi adicionado um jogo original separado em [`neon/`](neon/index.html), com o bairro jogável Praia Neon, Mel e Lucas, controles de toque, veículos, missões e PWA. O app GOLDLIST existente continua independente. Consulte [`neon/README.md`](neon/README.md) para jogar, controlar e entender os limites do protótipo e o plano de 500 missões.
