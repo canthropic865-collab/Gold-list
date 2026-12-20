@@ -1,0 +1,30 @@
+{
+  "name": "avg1",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "AVG1 - jogo de mundo aberto 3D de ação e crime (engine web, Three.js)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "npm run build && playwright test"
+  },
+  "dependencies": {
+    "three": "^0.171.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@playwright/test": "^1.49.1",
+    "@types/node": "^22.10.2",
+    "@types/three": "^0.171.0",
+    "eslint": "^9.17.0",
+    "typescript": "~5.7.2",
+    "typescript-eslint": "^8.18.1",
+    "vite": "^6.0.5",
+    "vitest": "^3.0.2"
+  }
+}
